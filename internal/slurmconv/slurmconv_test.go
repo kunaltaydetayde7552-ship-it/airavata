@@ -135,6 +135,18 @@ func TestParseErrors(t *testing.T) {
 	}
 }
 
+func TestRenderParseQuotedComment(t *testing.T) {
+	original := "#!/bin/bash\n#SBATCH --comment='say \"hello\"'\necho ok\n"
+	rendered := Render(Convert(mustParse(t, original)))
+	reparsed := mustParse(t, rendered)
+	if len(reparsed.Options) != 1 {
+		t.Fatalf("got options %+v from rendered script %q", reparsed.Options, rendered)
+	}
+	if got := reparsed.Options[0].Value; got != `say "hello"` {
+		t.Fatalf("comment value %q, want %q", got, `say "hello"`)
+	}
+}
+
 func TestParseCRLFAndBlock(t *testing.T) {
 	text := "#!/bin/bash\r\n#SBATCH --time=5\r\n\r\n# just a comment\r\n#SBATCH -A acct\r\nmodule load gcc\r\n#SBATCH --qos=ignored\r\necho done\r\n"
 	s := mustParse(t, text)

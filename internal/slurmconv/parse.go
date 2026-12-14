@@ -267,6 +267,15 @@ func splitWords(text string, stopAtComment bool) ([]string, error) {
 	for i := 0; i < len(text); i++ {
 		c := text[i]
 		if quote != 0 {
+			// Render uses Go-style escaping for values containing quotes. Within
+			// a double-quoted shell word, consume an escaped character as part
+			// of the value instead of treating an escaped quote as the closing
+			// delimiter.
+			if quote == '"' && c == '\\' && i+1 < len(text) {
+				i++
+				cur.WriteByte(text[i])
+				continue
+			}
 			if c == quote {
 				quote = 0
 			} else {
